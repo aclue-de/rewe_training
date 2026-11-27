@@ -34,7 +34,8 @@ git switch -c training main
 ```
 
 Erwartet: `Tests run: 13, Failures: 0` und `BUILD SUCCESS`. Kein `-q` verwenden.
-Das `WARN` zu `must not be empty` ist kein Fehler.
+Das `WARN` zu `must not be empty` und die `WARNING`-Zeilen der JVM sind keine
+Fehler.
 
 Ohne lokales JDK ersetzt `docker compose run --rm verify` jede `./mvnw`-Zeile.
 Schreibt den Befehl in H2 in eure `AGENTS.md`.
