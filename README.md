@@ -12,10 +12,10 @@ block with its steps and prompts.
 
 | Tool            | Version                       | Needed for                                    |
 |-----------------|-------------------------------|-----------------------------------------------|
-| JDK             | 21                            | everything — building, tests, running          |
+| JDK             | 25                            | everything — building, tests, running          |
 | Claude Code CLI | current                       | every exercise in the training                 |
 | Git             | any                           | cloning and branching                          |
-| IntelliJ IDEA   | 2023.3 or newer — optional    | working in an IDE instead of the terminal      |
+| IntelliJ IDEA   | 2025.2 or newer — optional    | working in an IDE instead of the terminal      |
 | Docker          | 24 or newer — optional        | running the service; does not replace the JDK  |
 
 Maven is not on the list: `mvnw` downloads it on first use.
@@ -37,7 +37,7 @@ On Windows use `mvnw.cmd` instead of `./mvnw`.
 ### IntelliJ IDEA
 
 1. **File | Open**, pick this folder. IDEA imports the Maven project on its own.
-2. **File | Project Structure | Project** — set the SDK to 21.
+2. **File | Project Structure | Project** — set the SDK to 25.
 3. Open `TrainingApplication`, start it with the green arrow next to `main`.
 
 Tests: right-click `src/test/java`, then **Run 'All Tests'**.

@@ -1,5 +1,5 @@
 # Build stage. Maven comes from the image, so the wrapper stays a local concern.
-FROM maven:3.9.9-eclipse-temurin-21 AS build
+FROM maven:3.9.11-eclipse-temurin-25 AS build
 WORKDIR /build
 
 # Dependencies first: this layer survives every change that leaves pom.xml alone.
@@ -10,7 +10,7 @@ COPY src ./src
 RUN mvn -B -ntp package -DskipTests
 
 # Runtime stage. A JRE is enough, no build tools in the final image.
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 
 COPY --from=build /build/target/*.jar app.jar

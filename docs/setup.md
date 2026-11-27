@@ -3,35 +3,35 @@
 Do this before the training starts, not during it. Twenty minutes, and the check
 at the end tells you whether it worked.
 
-Three things are required: **a JDK 21, the Claude Code CLI and Git.** IntelliJ and
+Three things are required: **a JDK 25, the Claude Code CLI and Git.** IntelliJ and
 Docker are optional. Maven is not needed — `mvnw` downloads it.
 
 Without a JDK there is a fallback that runs the build in a container — see
 [Docker](#docker--optional) — but it is slower and needs one extra line in your
 `AGENTS.md`.
 
-## JDK 21 — required
+## JDK 25 — required
 
 Any distribution will do — Temurin, Corretto, Zulu, the one your team already
-uses. Version 21 exactly: the project is built against it, and 17 will not
+uses. Version 25 exactly: the project is built against it, and 21 will not
 compile it.
 
 ```bash
 java -version
 ```
 
-Expected: a line starting with `openjdk version "21`.
+Expected: a line starting with `openjdk version "25`.
 
 If several JDKs are installed, `JAVA_HOME` decides which one Maven picks.
 
 ## IntelliJ IDEA — optional
 
 Only if you would rather work in an IDE than in the terminal. Community Edition is
-enough. Use 2023.3 or newer — older versions do not know Java 21.
+enough. Use 2025.2 or newer — older versions do not know Java 25.
 
 After **File | Open** on this folder, IDEA reads `pom.xml` and downloads the
 dependencies by itself. Set the SDK under **File | Project Structure | Project**
-to 21 if IDEA does not find it.
+to 25 if IDEA does not find it.
 
 ## Claude Code CLI — required
 
@@ -152,7 +152,7 @@ Then start the service and open <http://localhost:8080>:
 
 ## When it does not work
 
-**`java: invalid target release: 21`** — IDEA or Maven is using an older JDK.
+**`java: invalid target release: 25`** or **`release version 25 not supported`** — IDEA or Maven is using an older JDK.
 Check `java -version` and the SDK in **Project Structure**.
 
 **Port 8080 is already in use** — start it somewhere else:
