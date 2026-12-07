@@ -1,0 +1,143 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "rewe-training",
+    "version": "0.0.1",
+    "description": "Exercise project for the Base AI Training. The product catalogue works. POST /api/returns does not — building it is the exercise."
+  },
+  "servers": [
+    { "url": "/" }
+  ],
+  "paths": {
+    "/api/products": {
+      "get": {
+        "tags": ["catalog"],
+        "summary": "The whole assortment",
+        "operationId": "findAll",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Product" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products/{id}": {
+      "get": {
+        "tags": ["catalog"],
+        "summary": "One product by article number",
+        "operationId": "findById",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "example": "P-1003" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Product" } } }
+          },
+          "404": {
+            "description": "Unknown article number",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
+          }
+        }
+      }
+    },
+    "/api/returns": {
+      "post": {
+        "tags": ["returns"],
+        "summary": "Deposit return — not implemented yet",
+        "operationId": "calculateReturn",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ReturnRequest" },
+              "example": { "items": [ { "productId": "P-1001", "quantity": 6 } ] }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReturnReceipt" } } }
+          },
+          "400": {
+            "description": "Malformed or empty request",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
+          },
+          "501": {
+            "description": "Not implemented yet",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Product": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "P-1001" },
+          "name": { "type": "string", "example": "Sparkling water 0.5 l" },
+          "priceCents": { "type": "integer", "example": 79 },
+          "packaging": {
+            "type": "string",
+            "enum": ["SINGLE_USE", "REUSABLE_GLASS", "REUSABLE_PLASTIC", "CRATE", "NO_DEPOSIT"]
+          }
+        }
+      },
+      "ReturnRequest": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["productId"],
+              "properties": {
+                "productId": { "type": "string", "example": "P-1001" },
+                "quantity": { "type": "integer", "example": 6 }
+              }
+            }
+          }
+        }
+      },
+      "ReturnReceipt": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productId": { "type": "string" },
+                "productName": { "type": "string" },
+                "quantity": { "type": "integer" },
+                "depositPerItemCents": { "type": "integer" },
+                "depositCents": { "type": "integer" }
+              }
+            }
+          },
+          "totalDepositCents": { "type": "integer" }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string", "example": "about:blank" },
+          "title": { "type": "string" },
+          "status": { "type": "integer" },
+          "detail": { "type": "string" },
+          "path": { "type": "string" }
+        }
+      }
+    }
+  }
+}

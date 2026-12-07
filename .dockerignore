@@ -1,12 +1,8 @@
-# Keep the build context small. Only pom.xml and src/ are copied into the image.
-target/
+# Keep the build context small. Only Go sources and go.mod go into the image.
 .git/
 .idea/
-
-# Maven comes from the build image, the wrapper is not needed in the container.
-.mvn/
-mvnw
-mvnw.cmd
+.vscode/
+.claude/
 
 *.md
 docs/

@@ -6,15 +6,17 @@ services:
     ports:
       - "8080:8080"
 
-  # Runs the build in a container, for machines without a local JDK.
+  # Runs the build in a container, for machines without a local Go.
   # docker compose run --rm verify
   verify:
-    image: maven:3.9.12-eclipse-temurin-25
+    image: golang:1.27
     working_dir: /build
     volumes:
       - .:/build
-      - maven-repo:/root/.m2
-    command: mvn -B -ntp verify
+      - go-cache:/root/.cache/go-build
+      - go-mod:/go/pkg/mod
+    command: go run ./cmd/verify
 
 volumes:
-  maven-repo:
+  go-cache:
+  go-mod:

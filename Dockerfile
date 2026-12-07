@@ -1,22 +1,17 @@
-# Build stage. Maven comes from the image, so the wrapper stays a local concern.
-FROM maven:3.9.12-eclipse-temurin-25 AS build
+# Build stage. The Go toolchain comes from the image.
+FROM golang:1.27 AS build
 WORKDIR /build
 
-# Dependencies first: this layer survives every change that leaves pom.xml alone.
-COPY pom.xml .
-RUN mvn -B -ntp dependency:go-offline
+# Modules first: this layer survives every change that leaves go.mod alone.
+COPY go.mod ./
+RUN go mod download
 
-COPY src ./src
-RUN mvn -B -ntp package -DskipTests
+COPY . .
+RUN CGO_ENABLED=0 go build -o /rewe-training .
 
-# Runtime stage. A JRE is enough, no build tools in the final image.
-FROM eclipse-temurin:25-jre
-WORKDIR /app
-
-COPY --from=build /build/target/*.jar app.jar
-
-RUN useradd --system --uid 1001 spring
-USER spring
+# Runtime stage. A static binary needs no OS, no shell, no toolchain.
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /rewe-training /rewe-training
 
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["/rewe-training"]

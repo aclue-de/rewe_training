@@ -8,7 +8,11 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 4
 
-[*.{yaml,yml,json,xml}]
+# gofmt decides the layout of Go code: tabs.
+[{*.go,go.mod}]
+indent_style = tab
+
+[*.{yaml,yml,json,html}]
 indent_size = 2
 
 [*.md]
