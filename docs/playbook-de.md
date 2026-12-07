@@ -25,19 +25,17 @@ Die Tickets liegen in [../issues](../issues), die Einrichtung in
 
 ## Vor dem Start
 
-Teams zu zweit oder zu dritt. Ein Branch pro Team, abgezweigt von `main`, für den
+Teams zu zweit oder zu dritt. Ein Branch pro Team, abgezweigt von `go`, für den
 ganzen Tag.
 
 ```bash
-git switch -c training main
-./mvnw -B -ntp clean verify        # ohne lokales JDK: docker compose run --rm verify
+git switch -c training go
+go run ./cmd/verify                # ohne lokales Go: docker compose run --rm verify
 ```
 
-Erwartet: `Tests run: 13, Failures: 0` und `BUILD SUCCESS`. Kein `-q` verwenden.
-Das `WARN` zu `must not be empty` und die `WARNING`-Zeilen der JVM sind keine
-Fehler.
+Erwartet: `Tests run: 13, Failures: 0, Skipped: 0` und `VERIFY SUCCESS`.
 
-Ohne lokales JDK ersetzt `docker compose run --rm verify` jede `./mvnw`-Zeile.
+Ohne lokales Go ersetzt `docker compose run --rm verify` jede `go`-Zeile.
 Schreibt den Befehl in H2 in eure `AGENTS.md`.
 
 Nach *jedem* Block committen.
@@ -107,7 +105,7 @@ messen.
 | Dateien / Zeilen (insertions / deletions) aus git add -A && git --no-pager diff --cached --stat | |
 | Entscheidungen, die du getroffen hast und die weder im Ticket noch in einem von mir freigegebenen Auftrag vorgegeben waren (Anzahl) | |
 | davon festgehalten, also ausdrücklich beschrieben in einem Kommentar, einem Test oder einer Doku (Anzahl) | |
-| verify grün? (ja / nein · Anzahl Tests aus "Tests run:" unter "Results:") mit ./mvnw -B -ntp verify, ohne lokales JDK: docker compose run --rm verify | |
+| verify grün? (ja / nein · Anzahl Tests aus "Tests run:" unter "Results:") mit go run ./cmd/verify, ohne lokales Go: docker compose run --rm verify | |
 
 Darunter jede Entscheidung in einer Zeile: was du entschieden hast und wo es
 festgehalten ist, sonst „nirgends". Kurz und klar, nur Fakten.
@@ -158,7 +156,7 @@ messen.
 | Dateien / Zeilen (insertions / deletions) aus git add -A && git --no-pager diff --cached --stat | |
 | Entscheidungen, die du getroffen hast und die weder im Ticket noch in einem von mir freigegebenen Auftrag vorgegeben waren (Anzahl) | |
 | davon festgehalten, also ausdrücklich beschrieben in einem Kommentar, einem Test oder einer Doku (Anzahl) | |
-| verify grün? (ja / nein · Anzahl Tests aus "Tests run:" unter "Results:") mit ./mvnw -B -ntp verify, ohne lokales JDK: docker compose run --rm verify | |
+| verify grün? (ja / nein · Anzahl Tests aus "Tests run:" unter "Results:") mit go run ./cmd/verify, ohne lokales Go: docker compose run --rm verify | |
 
 Darunter jede Entscheidung in einer Zeile: was du entschieden hast und wo es
 festgehalten ist, sonst „nirgends". Kurz und klar, nur Fakten.
@@ -202,7 +200,7 @@ Wird die Antwort trotzdem lang, notiert nur die beiden Zahlen.
 **`verify` grün? · Anzahl Tests:**
 
 ```bash
-./mvnw -B -ntp verify              # ohne lokales JDK: docker compose run --rm verify
+go run ./cmd/verify                # ohne lokales Go: docker compose run --rm verify
 ```
 
 Notiert grün oder rot und die Zahl aus der Zeile `Tests run:` unter `Results:`.
@@ -266,7 +264,7 @@ Kurz und klar, nur Fakten. Noch nichts ändern.
 Sagt Claude danach, welche davon es auf Englisch in die `CLAUDE.md` aufnehmen
 soll. Nie die ganze Datei in einem Durchgang neu schreiben lassen.
 
-Ohne lokales JDK lasst ihr zusätzlich aufnehmen, dass der Build mit
+Ohne lokales Go lasst ihr zusätzlich aufnehmen, dass der Build mit
 `docker compose run --rm verify` läuft.
 
 ### 4 · Umbenennen und committen
@@ -319,8 +317,8 @@ entstehen. Dann committen.
 **Vorschläge, falls ihr keine eigene Idee habt:**
 
 **A · Charakterisierungstests für eine Klasse.** Probiert es an
-`DepositCalculator`, die Tests braucht ihr in H6. Test ohne Skill-Namen:
-`Halte fest, was DepositCalculator heute tut, damit ich ihn gefahrlos umbauen kann.`
+`deposit.Calculator`, die Tests braucht ihr in H6. Test ohne Skill-Namen:
+`Halte fest, was deposit.Calculator heute tut, damit ich ihn gefahrlos umbauen kann.`
 
 **B · Eine Instruktionsdatei aufräumen.** Macht aus den beiden Prüf-Prompts aus H2
 einen Skill. Test: `Meine AGENTS.md ist gewachsen. Räum sie auf.`
@@ -442,21 +440,21 @@ Prüft das Ergebnis. Die fünf Playbook-Regeln müssen noch unter `deny` stehen:
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
-        "hooks": [{ "type": "command", "command": "./mvnw -q spotless:apply" }]
+        "hooks": [{ "type": "command", "command": "gofmt -w ." }]
       }
     ]
   }
 }
 ```
 
-Unter Windows `mvnw.cmd` statt `./mvnw`. Ohne lokales JDK
-`docker compose run --rm verify mvn -q spotless:apply`.
+Derselbe Befehl auf jedem Betriebssystem. Ohne lokales Go
+`docker compose run --rm verify gofmt -w .`
 
 ### 2 · Die private Datei anlegen lassen
 
 ```
 Leg jetzt .claude/settings.local.json an, mit einer Permission-Regel, die nur
-mich betrifft: ./mvnw ohne Rückfrage erlauben.
+mich betrifft: go-Befehle ohne Rückfrage erlauben.
 ```
 
 ### 3 · Ausprobieren
@@ -464,13 +462,13 @@ mich betrifft: ./mvnw ohne Rückfrage erlauben.
 Die Einstellungen greifen ohne Neustart. Den Hook auslösen:
 
 ```
-Füge in TrainingApplication.java einen Kommentar ein, absichtlich falsch eingerückt.
+Füge in main.go einen Kommentar ein, absichtlich falsch eingerückt.
 ```
 
 `git diff` zeigt den Kommentar sauber eingerückt. Danach verwerfen:
 
 ```bash
-git restore src/main
+git restore main.go
 ```
 
 Dann den Push probieren lassen:
@@ -551,7 +549,7 @@ Aufbau des Plans, genau diese Abschnitte:
    - Vor dem Teilschritt werden Modell und Effort gewählt (/model, /effort),
      wie beim Teilschritt angegeben.
    - Nur den genannten Teilschritt umsetzen und seine eigenen Regeln einhalten.
-   - Danach ist ./mvnw -B -ntp verify grün.
+   - Danach ist go run ./cmd/verify grün.
    - Danach diesen Plan aktualisieren: Teilschritt abhaken, Abweichungen vom
      Plan und neue Entscheidungen mit einem Satz Begründung eintragen.
    - Nicht committen. Wir testen selbst und committen Code und Plan zusammen.
@@ -650,7 +648,7 @@ Teilschritts für den nächsten Teilschritt ausgegeben hat.
 **Selbst testen,** so wie der Plan es für den Teilschritt vorsieht, und immer:
 
 ```bash
-./mvnw -B -ntp verify              # ohne lokales JDK: docker compose run --rm verify
+go run ./cmd/verify                # ohne lokales Go: docker compose run --rm verify
 ```
 
 Ist `verify` rot, lasst Claude nachbessern, bevor ihr committet.
@@ -693,13 +691,13 @@ oder Testname. Kurz und klar, nur Fakten.
 **Fertig, wenn** alle Teilschritte im Plan abgehakt und committet sind,
 
 ```bash
-./mvnw -B -ntp verify              # ohne lokales JDK: docker compose run --rm verify
+go run ./cmd/verify                # ohne lokales Go: docker compose run --rm verify
 ```
 
 grün ist und der gestartete Service
 
 ```bash
-./mvnw spring-boot:run             # ohne lokales JDK: docker compose up --build
+go run .                           # ohne lokales Go: docker compose up --build
 ```
 
 in einem zweiten Terminal auf

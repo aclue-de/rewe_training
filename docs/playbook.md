@@ -25,18 +25,16 @@ API in [api.md](api.md).
 
 ## Before you start
 
-Teams of two or three. One branch per team, off `main`, for the whole day.
+Teams of two or three. One branch per team, off `go`, for the whole day.
 
 ```bash
-git switch -c training main
-./mvnw -B -ntp clean verify        # no local JDK: docker compose run --rm verify
+git switch -c training go
+go run ./cmd/verify                # no local Go: docker compose run --rm verify
 ```
 
-Expected: `Tests run: 13, Failures: 0` and `BUILD SUCCESS`. Don't use `-q`. The
-`WARN` about `must not be empty` and the `WARNING` lines from the JVM are not
-errors.
+Expected: `Tests run: 13, Failures: 0, Skipped: 0` and `VERIFY SUCCESS`.
 
-Without a local JDK, `docker compose run --rm verify` replaces every `./mvnw`
+Without a local Go, `docker compose run --rm verify` replaces every `go`
 line. Put that command in your `AGENTS.md` in H2.
 
 Commit after *every* block.
@@ -106,7 +104,7 @@ anything, only measure.
 | Files / lines (insertions / deletions) from git add -A && git --no-pager diff --cached --stat | |
 | Decisions you made that were specified neither in the ticket nor in a brief I approved (count) | |
 | of those, written down, meaning explicitly described in a comment, a test or documentation (count) | |
-| verify green? (yes / no · number of tests from "Tests run:" under "Results:") with ./mvnw -B -ntp verify, no local JDK: docker compose run --rm verify | |
+| verify green? (yes / no · number of tests from "Tests run:" under "Results:") with go run ./cmd/verify, no local Go: docker compose run --rm verify | |
 
 Below it, each decision in one line: what you decided and where it is written
 down, otherwise "nowhere". Short and clear, facts only.
@@ -156,7 +154,7 @@ anything, only measure.
 | Files / lines (insertions / deletions) from git add -A && git --no-pager diff --cached --stat | |
 | Decisions you made that were specified neither in the ticket nor in a brief I approved (count) | |
 | of those, written down, meaning explicitly described in a comment, a test or documentation (count) | |
-| verify green? (yes / no · number of tests from "Tests run:" under "Results:") with ./mvnw -B -ntp verify, no local JDK: docker compose run --rm verify | |
+| verify green? (yes / no · number of tests from "Tests run:" under "Results:") with go run ./cmd/verify, no local Go: docker compose run --rm verify | |
 
 Below it, each decision in one line: what you decided and where it is written
 down, otherwise "nowhere". Short and clear, facts only.
@@ -198,7 +196,7 @@ If the answer is long anyway, just note the two numbers.
 **`verify` green? · Number of tests:**
 
 ```bash
-./mvnw -B -ntp verify              # no local JDK: docker compose run --rm verify
+go run ./cmd/verify                # no local Go: docker compose run --rm verify
 ```
 
 Note green or red and the number from the `Tests run:` line under `Results:`.
@@ -255,7 +253,7 @@ anything yet.
 Then tell Claude which of them to add to the `CLAUDE.md`. Never have the whole
 file rewritten in one pass.
 
-Without a local JDK, also have it add that the build runs with
+Without a local Go, also have it add that the build runs with
 `docker compose run --rm verify`.
 
 ### 4 · Rename and commit
@@ -301,9 +299,9 @@ Then commit.
 
 **Suggestions, if you have no idea of your own:**
 
-**A · Characterization tests for a class.** Try it on `DepositCalculator`, you
+**A · Characterization tests for a class.** Try it on `deposit.Calculator`, you
 will need those tests in H6. Test without naming the skill:
-`Pin down what DepositCalculator does today so I can refactor it safely.`
+`Pin down what deposit.Calculator does today so I can refactor it safely.`
 
 **B · Clean up an instruction file.** Turn the two audit prompts from H2 into a
 skill. Test: `My AGENTS.md has grown. Clean it up.`
@@ -414,21 +412,21 @@ Check the result. The five playbook rules must still be under `deny`:
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
-        "hooks": [{ "type": "command", "command": "./mvnw -q spotless:apply" }]
+        "hooks": [{ "type": "command", "command": "gofmt -w ." }]
       }
     ]
   }
 }
 ```
 
-On Windows `mvnw.cmd` instead of `./mvnw`. Without a local JDK
-`docker compose run --rm verify mvn -q spotless:apply`.
+The same command on every platform. Without a local Go
+`docker compose run --rm verify gofmt -w .`
 
 ### 2 · Have the private file created
 
 ```
 Now create .claude/settings.local.json with a permission rule that only concerns
-me: allow ./mvnw without asking.
+me: allow go commands without asking.
 ```
 
 ### 3 · Try it out
@@ -436,13 +434,13 @@ me: allow ./mvnw without asking.
 The settings take effect without a restart. Trigger the hook:
 
 ```
-Add a comment to TrainingApplication.java, deliberately indented wrong.
+Add a comment to main.go, deliberately indented wrong.
 ```
 
 `git diff` shows the comment properly indented. Then discard it:
 
 ```bash
-git restore src/main
+git restore main.go
 ```
 
 Then have it attempt a push:
@@ -522,7 +520,7 @@ Structure of the plan, exactly these sections:
    - Before the step, model and effort are chosen (/model, /effort) as given
      for the step.
    - Implement only the step named and follow its own rules.
-   - Afterwards ./mvnw -B -ntp verify is green.
+   - Afterwards go run ./cmd/verify is green.
    - Afterwards update this plan: tick off the step, record deviations from
      the plan and new decisions with one sentence of reasoning.
    - Do not commit. We test ourselves and commit code and plan together.
@@ -619,7 +617,7 @@ for the next step.
 **Test it yourself,** as the plan says for this step, and always:
 
 ```bash
-./mvnw -B -ntp verify              # no local JDK: docker compose run --rm verify
+go run ./cmd/verify                # no local Go: docker compose run --rm verify
 ```
 
 If `verify` is red, have Claude fix it before you commit.
@@ -662,13 +660,13 @@ file:line or test name. Short and clear, facts only.
 **Done when** every step in the plan is ticked off and committed,
 
 ```bash
-./mvnw -B -ntp verify              # no local JDK: docker compose run --rm verify
+go run ./cmd/verify                # no local Go: docker compose run --rm verify
 ```
 
 is green, and with the service running
 
 ```bash
-./mvnw spring-boot:run             # no local JDK: docker compose up --build
+go run .                           # no local Go: docker compose up --build
 ```
 
 this, in a second terminal,

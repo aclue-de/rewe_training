@@ -12,13 +12,13 @@ block with its steps and prompts.
 
 | Tool            | Version                       | Needed for                                    |
 |-----------------|-------------------------------|-----------------------------------------------|
-| JDK             | 25                            | everything — building, tests, running          |
+| Go              | 1.26 or newer                 | everything — building, tests, running          |
 | Claude Code CLI | current                       | every exercise in the training                 |
 | Git             | any                           | cloning and branching                          |
-| IntelliJ IDEA   | 2025.2 or newer — optional    | working in an IDE instead of the terminal      |
-| Docker          | 24 or newer — optional        | running the service; does not replace the JDK  |
+| An editor       | optional                      | VS Code with the Go extension, or GoLand       |
+| Docker          | 24 or newer — optional        | running the service; does not replace Go       |
 
-Maven is not on the list: `mvnw` downloads it on first use.
+No build tool and no third-party modules: the Go toolchain is all it takes.
 
 Install steps and a check per tool: [docs/setup.md](docs/setup.md).
 
@@ -29,22 +29,20 @@ Three ways, same result. Pick one.
 ### Terminal
 
 ```bash
-./mvnw spring-boot:run
+go run .
 ```
 
-On Windows use `mvnw.cmd` instead of `./mvnw`.
+### Editor
 
-### IntelliJ IDEA
+Open this folder in VS Code (with the Go extension) or GoLand. Run `main.go`
+with the run action above `func main`.
 
-1. **File | Open**, pick this folder. IDEA imports the Maven project on its own.
-2. **File | Project Structure | Project** — set the SDK to 25.
-3. Open `TrainingApplication`, start it with the green arrow next to `main`.
-
-Tests: right-click `src/test/java`, then **Run 'All Tests'**.
+Tests: the run action above each `func Test…`, or `go test ./...` in the
+terminal.
 
 ### Docker
 
-The image brings its own JDK, so this runs the service without one:
+The image brings its own Go, so this runs the service without one:
 
 ```bash
 docker compose up --build          # first start, builds the image
@@ -59,7 +57,7 @@ docker build -t rewe-training .
 docker run --rm -p 8080:8080 rewe-training
 ```
 
-The image build skips the tests. If you have no local JDK, a second service runs
+The image build skips the tests. If you have no local Go, a second service runs
 the full build in a container instead:
 
 ```bash
@@ -100,27 +98,28 @@ alone:
 | [02-deposit-return.md](issues/02-deposit-return.md) | make `POST /api/returns` work |
 
 The second one is the main exercise. Everything it needs is already there:
-`ProductRepository` resolves an article number, `DepositCalculator` knows the
-rates. `ReturnController` has both injected and throws
-`UnsupportedOperationException`.
+`catalog.Repository` resolves an article number, `deposit.Calculator` knows the
+rates. `returns.Handler` gets both passed in and answers `501`.
 
 ## Build
 
 ```bash
-./mvnw test            # run the tests
-./mvnw verify          # format check, tests, jar
-./mvnw spotless:apply  # format the code
+go test ./...          # run the tests
+go run ./cmd/verify    # format check, vet, tests
+gofmt -w .             # format the code
 ```
 
 ## Layout
 
 ```
-de/rewe/training/
-  TrainingApplication   entry point
+main.go                 entry point, wires the packages together
+internal/
   catalog/              what the store sells
   deposit/              what a package is worth
   returns/              what a customer hands back
-  error/                every failure answers as JSON
+  apierror/             every failure answers as JSON
+  apidocs/              the API documentation at /
+cmd/verify/             the full build check
 ```
 
-The tests mirror that structure.
+Tests sit next to the code they test, as `_test.go` files.

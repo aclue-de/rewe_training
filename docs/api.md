@@ -1,10 +1,11 @@
 # API
 
-Base URL `http://localhost:8080`. The documentation at `/` is generated from the
-controllers, so it cannot go stale — and **Try it out** calls every endpoint
-straight from the browser.
+Base URL `http://localhost:8080`. The documentation at `/` is a Swagger UI —
+**Try it out** calls every endpoint straight from the browser.
 
-The OpenAPI document itself is at `/v3/api-docs`.
+The OpenAPI document itself is at `/v3/api-docs`. It is maintained by hand in
+`internal/apidocs/openapi.json`; a test fails if it documents an endpoint that is
+not routed.
 
 ## GET /api/products
 

@@ -3,35 +3,47 @@
 Do this before the training starts, not during it. Twenty minutes, and the check
 at the end tells you whether it worked.
 
-Three things are required: **a JDK 25, the Claude Code CLI and Git.** IntelliJ and
-Docker are optional. Maven is not needed — `mvnw` downloads it.
+Three things are required: **Go 1.26 or newer, the Claude Code CLI and Git.** An
+editor and Docker are optional. There is no build tool to install and no
+third-party module to download — the Go toolchain does it all.
 
-Without a JDK there is a fallback that runs the build in a container — see
+Without Go there is a fallback that runs the build in a container — see
 [Docker](#docker--optional) — but it is slower and needs one extra line in your
 `AGENTS.md`.
 
-## JDK 25 — required
+## Go — required
 
-Any distribution will do — Temurin, Corretto, Zulu, the one your team already
-uses. Version 25 exactly: the project is built against it, and 21 will not
-compile it.
+Install it from <https://go.dev/dl/>, or with your package manager:
 
-```bash
-java -version
+**Windows:**
+
+```powershell
+winget install GoLang.Go
 ```
 
-Expected: a line starting with `openjdk version "25`.
+**macOS:**
 
-If several JDKs are installed, `JAVA_HOME` decides which one Maven picks.
+```bash
+brew install go
+```
 
-## IntelliJ IDEA — optional
+Open a new terminal afterwards, so that `go` is on the `PATH`. Then:
 
-Only if you would rather work in an IDE than in the terminal. Community Edition is
-enough. Use 2025.2 or newer — older versions do not know Java 25.
+```bash
+go version
+```
 
-After **File | Open** on this folder, IDEA reads `pom.xml` and downloads the
-dependencies by itself. Set the SDK under **File | Project Structure | Project**
-to 25 if IDEA does not find it.
+Expected: `go version go1.26` or newer. The project needs 1.26; with an older
+version, Go tries to download a newer toolchain on its own, which may fail behind
+a corporate proxy.
+
+## Editor — optional
+
+Only if you would rather work in an editor than in the terminal. Either works:
+
+- **VS Code** with the official Go extension. On first open it offers to install
+  its tools (`gopls` and others) — accept.
+- **GoLand**, or IntelliJ IDEA Ultimate with the Go plugin.
 
 ## Claude Code CLI — required
 
@@ -99,7 +111,7 @@ docker compose up --build          # start the service, rebuilding the image
 docker compose up                  # start it again later, no rebuild
 docker compose down                # stop it and remove the containers
 docker compose run --rm verify     # run the full build in a container
-docker compose down -v             # the above, plus wipe the dependency cache
+docker compose down -v             # the above, plus wipe the build cache
 ```
 
 `up` serves the API on <http://localhost:8080> exactly as a local start does. Stop
@@ -108,7 +120,7 @@ it with `Ctrl+C` or `docker compose down` from another terminal.
 The image build behind `up --build` skips the tests, so it is no substitute for
 the build itself.
 
-### If you cannot install a JDK
+### If you cannot install Go
 
 There is a second service that runs the build in a container:
 
@@ -116,56 +128,52 @@ There is a second service that runs the build in a container:
 docker compose run --rm verify
 ```
 
-Same result as `./mvnw verify`, no local JDK needed. `--rm` deletes the container
-afterwards; the dependencies survive in a named volume, so only the first run is
-slow. `docker compose down -v` clears that cache if you ever need to.
+Same result as `go run ./cmd/verify`, no local Go needed. `--rm` deletes the
+container afterwards; the build cache survives in a named volume, so only the
+first run is slow. `docker compose down -v` clears that cache if you ever need
+to.
 
-Two things to know before you rely on it. It is noticeably slower than a local
-build, especially on Windows, where a Maven build reads thousands of files across
-a bind mount. And Claude Code runs on your machine, not in the container — when
-it writes tests and wants to run them, it will reach for `./mvnw` unless your
-`AGENTS.md` tells it to use this command instead.
+Two things to know before you rely on it. It is slower than a local build,
+especially on Windows, where the sources are read across a bind mount. And
+Claude Code runs on your machine, not in the container — when it writes tests
+and wants to run them, it will reach for `go test` unless your `AGENTS.md` tells
+it to use this command instead.
 
-A local JDK is the smoother path. Use this one only if you have no choice.
-
-## Maven — not needed
-
-`mvnw` downloads Maven on first use, into your user directory, not into the
-project. There is no `maven-wrapper.jar` in this repository and there should
-never be one.
+A local Go is the smoother path. Use this one only if you have no choice.
 
 ## The check
 
 ```bash
-./mvnw verify
+go run ./cmd/verify
 ```
 
-Expected: `Tests run: 13, Failures: 0, Errors: 0` and `BUILD SUCCESS`. The first
-run takes a few minutes because it downloads Maven and the dependencies; every
-run after that takes seconds.
+Expected: `Tests run: 13, Failures: 0, Skipped: 0` and `VERIFY SUCCESS`. The
+first run takes a little longer because Go compiles the standard library into its
+cache; every run after that takes seconds.
 
 Then start the service and open <http://localhost:8080>:
 
 ```bash
-./mvnw spring-boot:run
+go run .
 ```
 
 ## When it does not work
 
-**`java: invalid target release: 25`** or **`release version 25 not supported`** — IDEA or Maven is using an older JDK.
-Check `java -version` and the SDK in **Project Structure**.
+**`go: command not found`** or **`go` is not recognized** — the terminal was
+opened before the install. Open a new one.
+
+**`go: go.mod requires go >= 1.26`** or a hanging toolchain download — your Go is
+too old. Install a current one.
 
 **Port 8080 is already in use** — start it somewhere else:
 
 ```bash
-./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8081
+PORT=8081 go run .                 # bash, zsh
+$env:PORT=8081; go run .           # Windows PowerShell
 ```
 
 With Docker, change the left half of the port mapping in `compose.yaml`.
 
-**`mvnw` cannot download Maven** — usually a corporate proxy. Configure it in
-`~/.m2/settings.xml`, or work in IDEA, which brings its own Maven.
-
-**The Docker build takes forever the first time** — it downloads the
-dependencies inside the image. The second build reuses that layer as long as
-`pom.xml` stays unchanged.
+**The page at `http://localhost:8080` stays blank** — the Swagger UI loads from
+`unpkg.com`. If a proxy blocks it, the API still works; call it with curl, or
+read the OpenAPI document at `/v3/api-docs`.

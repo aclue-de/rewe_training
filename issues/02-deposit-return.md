@@ -28,7 +28,7 @@ the items a customer hands back.
 
 ## Before you change anything
 
-`DepositCalculator` holds the rates this endpoint depends on, and its test
+`deposit.Calculator` holds the rates this endpoint depends on, and its test
 coverage has gaps. Before you touch anything, pin down what it does today — for
 **every** packaging type, and for unusual quantities such as zero or a negative
 number. Put those tests in a separate commit.
@@ -44,24 +44,24 @@ Never change structure and behaviour at the same time.
 - `totalDepositCents` is the sum of all lines
 - an unknown `productId` results in `404`
 - products with `NO_DEPOSIT` appear on the receipt with 0 cents
-- `./mvnw verify` is green
+- `go run ./cmd/verify` is green
 
 ## Affected code
 
-- `returns/ReturnController` — the endpoint, today the stub that throws
-- `returns/ReturnRequest`, `returns/ReturnReceipt` — request and response
-  records, both already in place
-- `catalog/ProductRepository.findById` — resolves the article number and returns
-  `Optional`. The controller decides what an empty `Optional` means.
-- `deposit/DepositCalculator` — `rateInCents` for the rate, `depositInCents` for
-  rate times quantity
+- `internal/returns/handler.go` — the endpoint, today the stub that answers 501
+- `internal/returns/request.go`, `internal/returns/receipt.go` — request and
+  response types, both already in place
+- `catalog.Repository.FindByID` — resolves the article number and returns
+  `(Product, bool)`. The handler decides what a missing product means.
+- `deposit.Calculator` — `RateInCents` for the rate, `DepositInCents` for rate
+  times quantity
 
 ## Architecture
 
 - `returns` may depend on `catalog` and `deposit`, never the other way round
 - this project has no service layer and this change does not introduce one:
   packages are cut by topic, not by layer
-- both collaborators are already constructor-injected into `ReturnController`
+- both collaborators are already passed into `returns.NewHandler`
 
 ## Open questions — decide and document
 
