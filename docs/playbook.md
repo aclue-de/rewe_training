@@ -25,10 +25,10 @@ API in [api.md](api.md).
 
 ## Before you start
 
-Teams of two or three. One branch per team, off `main`, for the whole day.
+Teams of two or three. One branch per team, off `go`, for the whole day.
 
 ```bash
-git switch -c training main
+git switch -c training go
 go run ./cmd/verify                # no local Go: docker compose run --rm verify
 ```
 

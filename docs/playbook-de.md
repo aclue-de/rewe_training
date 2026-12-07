@@ -25,11 +25,11 @@ Die Tickets liegen in [../issues](../issues), die Einrichtung in
 
 ## Vor dem Start
 
-Teams zu zweit oder zu dritt. Ein Branch pro Team, abgezweigt von `main`, für den
+Teams zu zweit oder zu dritt. Ein Branch pro Team, abgezweigt von `go`, für den
 ganzen Tag.
 
 ```bash
-git switch -c training main
+git switch -c training go
 go run ./cmd/verify                # ohne lokales Go: docker compose run --rm verify
 ```
 
