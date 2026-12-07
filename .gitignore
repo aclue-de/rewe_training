@@ -1,7 +1,7 @@
 ### Go ###
 # Binaries from go build. go run leaves nothing behind.
-/rewe-training
-/rewe-training.exe
+/deposit-service
+/deposit-service.exe
 *.exe
 *.test
 *.out

@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/aclue-de/rewe_training/internal/apierror"
-	"github.com/aclue-de/rewe_training/internal/catalog"
-	"github.com/aclue-de/rewe_training/internal/deposit"
+	"deposit-service/internal/apierror"
+	"deposit-service/internal/catalog"
+	"deposit-service/internal/deposit"
 )
 
 // Handler serves the deposit return.

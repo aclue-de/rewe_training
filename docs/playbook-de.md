@@ -269,7 +269,7 @@ Ohne lokales Go lasst ihr zusätzlich aufnehmen, dass der Build mit
 
 ### 4 · Umbenennen und committen
 
-Bei REWE heißt die Datei `AGENTS.md`, die `CLAUDE.md` importiert sie nur. Im
+Die geteilte Datei heißt `AGENTS.md`, die `CLAUDE.md` importiert sie nur. Im
 normalen Terminal ausführen, nicht als Prompt:
 
 ```bash

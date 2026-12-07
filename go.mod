@@ -1,3 +1,3 @@
-module github.com/aclue-de/rewe_training
+module deposit-service
 
 go 1.26

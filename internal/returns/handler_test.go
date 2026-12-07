@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aclue-de/rewe_training/internal/catalog"
-	"github.com/aclue-de/rewe_training/internal/deposit"
+	"deposit-service/internal/catalog"
+	"deposit-service/internal/deposit"
 )
 
 // These tests describe today's behaviour: the endpoint is reachable but has no

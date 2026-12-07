@@ -35,8 +35,8 @@ func fetchAPIDocs(t *testing.T) openAPIDocument {
 func TestAPIDocs_served_listsAllEndpointsAndEachIsRouted(t *testing.T) {
 	doc := fetchAPIDocs(t)
 
-	if doc.Info.Title != "rewe-training" {
-		t.Errorf("title = %q, want rewe-training", doc.Info.Title)
+	if doc.Info.Title != "deposit-service" {
+		t.Errorf("title = %q, want deposit-service", doc.Info.Title)
 	}
 	for _, path := range []string{"/api/products", "/api/products/{id}", "/api/returns"} {
 		if _, ok := doc.Paths[path]; !ok {

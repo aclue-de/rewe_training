@@ -1,4 +1,4 @@
-# rewe-training
+# deposit-service
 
 The exercise project for the AI Enablement Base AI Training.
 
@@ -53,8 +53,8 @@ docker compose down                # stop it
 Without compose:
 
 ```bash
-docker build -t rewe-training .
-docker run --rm -p 8080:8080 rewe-training
+docker build -t deposit-service .
+docker run --rm -p 8080:8080 deposit-service
 ```
 
 The image build skips the tests. If you have no local Go, a second service runs

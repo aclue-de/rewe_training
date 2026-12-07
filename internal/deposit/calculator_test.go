@@ -3,7 +3,7 @@ package deposit
 import (
 	"testing"
 
-	"github.com/aclue-de/rewe_training/internal/catalog"
+	"deposit-service/internal/catalog"
 )
 
 func product(packaging catalog.PackagingType) catalog.Product {

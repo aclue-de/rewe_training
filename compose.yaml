@@ -2,7 +2,7 @@ services:
   # Runs the service. docker compose up --build
   app:
     build: .
-    image: rewe-training:local
+    image: deposit-service:local
     ports:
       - "8080:8080"
 

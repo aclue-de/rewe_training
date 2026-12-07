@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "rewe-training",
+    "title": "deposit-service",
     "version": "0.0.1",
     "description": "Exercise project for the Base AI Training. The product catalogue works. POST /api/returns does not — building it is the exercise."
   },

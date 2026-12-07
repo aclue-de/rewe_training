@@ -1,4 +1,4 @@
-// Command rewe-training serves the exercise API for the Base AI Training.
+// Command deposit-service serves the exercise API for the Base AI Training.
 //
 // The product catalogue works. POST /api/returns does not — building it is the
 // exercise.
@@ -10,16 +10,16 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/aclue-de/rewe_training/internal/apidocs"
-	"github.com/aclue-de/rewe_training/internal/apierror"
-	"github.com/aclue-de/rewe_training/internal/catalog"
-	"github.com/aclue-de/rewe_training/internal/deposit"
-	"github.com/aclue-de/rewe_training/internal/returns"
+	"deposit-service/internal/apidocs"
+	"deposit-service/internal/apierror"
+	"deposit-service/internal/catalog"
+	"deposit-service/internal/deposit"
+	"deposit-service/internal/returns"
 )
 
 func main() {
 	port := cmp.Or(os.Getenv("PORT"), "8080")
-	log.Printf("rewe-training listening on http://localhost:%s", port)
+	log.Printf("deposit-service listening on http://localhost:%s", port)
 	log.Fatal(http.ListenAndServe(":"+port, newServer()))
 }
 

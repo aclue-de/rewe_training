@@ -258,7 +258,7 @@ Without a local Go, also have it add that the build runs with
 
 ### 4 · Rename and commit
 
-At REWE the file is called `AGENTS.md`, the `CLAUDE.md` only imports it. Run this
+The shared file is called `AGENTS.md`, the `CLAUDE.md` only imports it. Run this
 in the normal terminal, not as a prompt:
 
 ```bash

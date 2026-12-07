@@ -1,7 +1,7 @@
 // Package deposit is what a package is worth.
 package deposit
 
-import "github.com/aclue-de/rewe_training/internal/catalog"
+import "deposit-service/internal/catalog"
 
 var ratesInCents = map[catalog.PackagingType]int{
 	catalog.SingleUse:       25,

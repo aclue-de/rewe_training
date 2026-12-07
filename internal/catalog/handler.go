@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/aclue-de/rewe_training/internal/apierror"
+	"deposit-service/internal/apierror"
 )
 
 // Handler serves the product endpoints.
